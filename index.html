@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#17291f" />
+    <meta name="theme-color" content="#172019" />
     <title>Le Temple oublié — Escape game</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -11,56 +11,46 @@
     <main class="game-shell">
       <header class="topbar">
         <div class="brand">
-          <p class="eyebrow">ESCAPE GAME · EXPÉDITION 07</p>
+          <p class="eyebrow">EXPÉDITION ARCHÉOLOGIQUE · YUCATÁN</p>
           <h1>Le Temple <span>oublié</span></h1>
         </div>
-        <p class="objective"><span class="objective-dot"></span> Retrouve la sortie du temple</p>
+        <p class="objective"><span class="objective-dot"></span><span id="objective-text">Trouve la sortie du temple</span></p>
       </header>
 
-      <div class="game-layout">
-        <section class="adventure" aria-label="Salle du temple maya">
-          <div class="scene" id="scene">
-            <div class="sun"></div>
-            <div class="mountains"></div>
-            <div class="jungle jungle-back"></div>
-            <div class="temple">
-              <div class="temple-top"></div>
-              <div class="temple-face">
-                <div class="temple-stone stone-one"></div>
-                <div class="temple-stone stone-two"></div>
-                <div class="temple-stone stone-three"></div>
-                <div class="temple-door">
-                  <div class="door-glyph">✺</div>
-                </div>
-              </div>
-              <div class="temple-steps"></div>
-            </div>
-            <div class="jungle jungle-front"></div>
-            <div class="scene-caption">LES RUINES DE XIBALBA · YUCATÁN</div>
+      <nav class="progress-card" aria-label="Progression dans le temple">
+        <ol class="room-progress" id="room-progress"></ol>
+      </nav>
 
-            <button class="hotspot backpack" id="hotspot-backpack" type="button" aria-label="Fouiller le sac à dos">
-              <span class="hotspot-icon">🎒</span><span class="hotspot-label">Sac à dos</span>
-            </button>
-            <button class="hotspot vines" id="hotspot-vines" type="button" aria-label="Examiner les lianes">
-              <span class="hotspot-icon">🌿</span><span class="hotspot-label">Lianes</span>
-            </button>
-            <button class="hotspot key" id="hotspot-key" type="button" aria-label="Ramasser la clé ancienne" hidden>
-              <span class="hotspot-icon">🗝️</span><span class="hotspot-label">Clé ancienne</span>
-            </button>
-            <button class="hotspot stele" id="hotspot-stele" type="button" aria-label="Lire la stèle">
-              <span class="hotspot-icon">🪨</span><span class="hotspot-label">Stèle</span>
-            </button>
-            <button class="hotspot glyphs" id="hotspot-glyphs" type="button" aria-label="Observer les glyphes">
-              <span class="hotspot-icon">𓂀</span><span class="hotspot-label">Glyphe gravé</span>
-            </button>
-            <button class="hotspot chest" id="hotspot-chest" type="button" aria-label="Examiner le coffre">
-              <span class="hotspot-icon">🧰</span><span class="hotspot-label">Coffre</span>
-            </button>
-            <button class="hotspot exit" id="hotspot-exit" type="button" aria-label="Examiner la porte du temple">
-              <span class="hotspot-icon">🚪</span><span class="hotspot-label">Porte du temple</span>
-            </button>
+      <div class="game-layout">
+        <section class="adventure" aria-label="Exploration du temple maya">
+          <div class="scene" id="scene" data-room="0">
+            <div class="ambient-light"></div>
+            <div class="distant-jungle"></div>
+            <div class="temple-wall">
+              <div class="wall-course course-one"></div>
+              <div class="wall-course course-two"></div>
+              <div class="wall-course course-three"></div>
+              <div class="stone-arch">
+                <div class="arch-shadow"></div>
+                <div class="door-glyph" id="door-glyph">✺</div>
+              </div>
+              <div class="wall-relief" id="wall-relief">ᛟ</div>
+            </div>
+            <div class="side-column column-left"></div>
+            <div class="side-column column-right"></div>
+            <div class="stone-floor"></div>
+            <div class="foliage foliage-left"></div>
+            <div class="foliage foliage-right"></div>
+            <div class="torch torch-left"><span></span></div>
+            <div class="torch torch-right"><span></span></div>
+            <div class="scene-vignette"></div>
+            <div class="room-plaque">
+              <span id="room-number">PIÈCE 01</span>
+              <strong id="room-title">Le seuil englouti</strong>
+            </div>
+            <div class="hotspots" id="hotspots" aria-label="Objets et endroits à examiner"></div>
           </div>
-          <p class="scene-help">Clique sur les éléments de la salle pour les examiner. Choisis un objet dans ton sac pour l’utiliser.</p>
+          <p class="scene-help"><span class="help-mark">✦</span> Explore la pièce, observe les détails et utilise les objets de ton sac.</p>
         </section>
 
         <aside class="sidebar">
@@ -68,11 +58,12 @@
             <p class="panel-kicker">CARNET D’EXPÉDITION</p>
             <h2 id="message-title">Au cœur de la jungle</h2>
             <p id="message">La végétation a envahi ces ruines. Le temple semble verrouillé… fouille les environs.</p>
+            <div class="puzzle-progress" id="puzzle-progress" hidden></div>
             <form id="code-form" class="code-form" hidden>
-              <label for="code-input">Le code du coffre</label>
+              <label for="code-input">Le code du mécanisme</label>
               <div class="code-entry">
                 <input id="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="•••" autocomplete="off" aria-label="Code à trois chiffres" />
-                <button type="submit">Ouvrir</button>
+                <button type="submit">Valider</button>
               </div>
               <p class="form-feedback" id="form-feedback" aria-live="polite"></p>
             </form>
@@ -81,27 +72,33 @@
           <section class="inventory-card">
             <div class="inventory-heading">
               <div>
-                <p class="panel-kicker">TON ÉQUIPEMENT</p>
-                <h2>Sac à dos</h2>
+                <p class="panel-kicker">OBJETS RÉCOLTÉS</p>
+                <h2>Ton sac</h2>
               </div>
               <span class="item-count" id="item-count">0 objet</span>
             </div>
-            <p class="inventory-empty" id="inventory-empty">Il est vide pour le moment.</p>
+            <p class="inventory-empty" id="inventory-empty">Rien pour le moment.</p>
             <div class="inventory" id="inventory" aria-label="Objets trouvés"></div>
-            <p class="inventory-tip" id="inventory-tip" hidden>Objet sélectionné : clique sur un élément de la salle pour l’utiliser.</p>
+            <p class="inventory-tip" id="inventory-tip" hidden>Sélectionne un objet, puis clique sur l’élément avec lequel tu veux l’utiliser.</p>
           </section>
 
           <section class="clue-card">
-            <p class="panel-kicker">NOTES ET INDICES</p>
+            <div class="clue-heading">
+              <div>
+                <p class="panel-kicker">NOTES ET INSCRIPTIONS</p>
+                <h2>Journal de terrain</h2>
+              </div>
+              <span class="note-count" id="note-count">0</span>
+            </div>
             <ol id="clue-list">
-              <li class="empty-note">Les inscriptions découvertes apparaîtront ici.</li>
+              <li class="empty-note">Les inscriptions découvertes seront consignées ici.</li>
             </ol>
           </section>
           <button class="reset-button" id="reset-button" type="button">Recommencer l’expédition</button>
         </aside>
       </div>
 
-      <footer class="footer-note">Une aventure de logique et d’exploration · Aucun chronomètre, prends le temps d’observer.</footer>
+      <footer class="footer-note">Quatre pièces, une seule issue. Observe les pierres : le temple n’a pas livré tous ses secrets.</footer>
     </main>
     <script src="game.js"></script>
   </body>
